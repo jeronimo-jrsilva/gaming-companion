@@ -6,7 +6,7 @@
   <img src="https://img.shields.io/badge/Status-Ativo-22c55e?style=flat-square" alt="Status"/>
   <img src="https://img.shields.io/badge/Stack-Python%20%2B%20Gemini%20%2B%20Edge--TTS-ff5c1a?style=flat-square" alt="Stack"/>
   <img src="https://img.shields.io/badge/OS-Linux%20Wayland%20(PipeWire)-1b1e24?style=flat-square" alt="Linux Wayland"/>
-  <a href="https://github.com/jeronimo-jrsilva"><img src="https://img.shields.io/badge/Jero%20Labs-@jerolabs-121316?style=flat-square&logo=github&logoColor=white" alt="Jero Labs"/></a>
+  <a href="https://github.com/jeronimo-jrsilva"><img src="https://img.shields.io/badge/Jero%20Labs-@jero.labs-121316?style=flat-square&logo=github&logoColor=white" alt="Jero Labs"/></a>
   <img src="https://img.shields.io/badge/License-MIT-2c313b?style=flat-square" alt="License MIT"/>
 </p>
 
@@ -103,5 +103,5 @@ Construído por **Jeronimo Silva** no laboratório **Jero Labs** — automação
 
 - 🌐 **Vitrine Pública:** [jeronimo-jrsilva.github.io/jerolabs](https://jeronimo-jrsilva.github.io/jerolabs/)
 - 💼 **LinkedIn:** [linkedin.com/in/jeronimo-jrsilva](https://www.linkedin.com/in/jeronimo-jrsilva/)
-- 📸 **Instagram:** [@jerolabs](https://instagram.com/jerolabs)
+- 📸 **Instagram:** [@jero.labs](https://instagram.com/jero.labs)
 - 💻 **GitHub:** [github.com/jeronimo-jrsilva](https://github.com/jeronimo-jrsilva)
