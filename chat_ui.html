@@ -1,0 +1,1250 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VC-02 // COMMS DECK — Companion</title>
+  <style>
+    :root {
+      --bg-outer: #0d0e10;
+      --chassis: #151618;
+      --plate: #1e2023;
+      --bay: #111214;
+      --line: #30343a;
+      --line-soft: #26292e;
+      --ink: #ecebe6;
+      --ink-dim: #8f959e;
+      --ink-faint: #585e67;
+      --orange: #ff5a1f;
+      --amber: #f5b025;
+      --led-on: #35d483;
+      --led-off: #2c3035;
+      --lcd-bg: #0b0e0d;
+      --lcd-ink: #8ee6b7;
+      --lcd-dim: #47785e;
+      --mono: "JetBrains Mono", "MesloLGS Nerd Font Mono", ui-monospace, monospace;
+      --sans: "Inter", system-ui, -apple-system, sans-serif;
+      --sidebar-w: 296px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      height: 100%;
+      background: var(--bg-outer);
+      color: var(--ink);
+      font-family: var(--sans);
+      overflow: hidden;
+    }
+
+    /* ---------- CHASSI PRINCIPAL ---------- */
+    .unit-shell {
+      display: flex;
+      height: 100vh;
+      width: 100vw;
+      background: var(--chassis);
+    }
+
+    /* ---------- PARAFUSOS E LEDS HARDWARE ---------- */
+    .screw {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #4b5058, #1c1e22);
+      border: 1px solid #0c0d0f;
+      position: relative;
+      flex-shrink: 0;
+    }
+    .screw:after {
+      content: "";
+      position: absolute;
+      width: 6px;
+      height: 1px;
+      background: #0c0d0f;
+      top: 4px;
+      left: 1px;
+      transform: rotate(-30deg);
+    }
+
+    .led {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--led-off);
+      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.85);
+      flex-shrink: 0;
+    }
+    .led.green { background: var(--led-on); box-shadow: 0 0 8px rgba(53, 212, 131, 0.75); }
+    .led.orange { background: var(--orange); box-shadow: 0 0 9px rgba(255, 90, 31, 0.85); }
+    .led.amber { background: var(--amber); box-shadow: 0 0 8px rgba(245, 176, 37, 0.8); }
+
+    /* ---------- BOTÕES HARDWARE ---------- */
+    .hw-btn {
+      background: linear-gradient(180deg, #2b2f35 0%, #202327 100%);
+      border: 1px solid #3c414a;
+      border-bottom-color: #111214;
+      color: var(--ink);
+      font-family: var(--mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 6px 11px;
+      border-radius: 3px;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      box-shadow: 0 2px 0 #0a0b0d;
+      transition: transform 0.05s, border-color 0.12s, filter 0.12s;
+      white-space: nowrap;
+    }
+    .hw-btn:active { transform: translateY(1px); box-shadow: 0 1px 0 #0a0b0d; }
+    .hw-btn:hover { border-color: #5b626f; }
+    .hw-btn.commit {
+      background: var(--orange);
+      border-color: #ff7a4a;
+      border-bottom-color: #8f2d0a;
+      color: #110804;
+    }
+    .hw-btn.commit:hover { filter: brightness(1.08); }
+    .hw-btn.amber {
+      background: rgba(245, 176, 37, 0.18);
+      border-color: var(--amber);
+      color: var(--amber);
+    }
+    .hw-btn.active-on {
+      border-color: #4f5863;
+      color: var(--ink);
+    }
+    .hw-btn.full { width: 100%; }
+
+    select.hw-select {
+      background: var(--bay);
+      border: 1px solid #353941;
+      color: var(--ink);
+      font-family: var(--mono);
+      font-size: 11px;
+      padding: 6px 8px;
+      border-radius: 3px;
+      cursor: pointer;
+      outline: none;
+    }
+    select.hw-select:focus { border-color: var(--orange); }
+
+    /* ---------- SIDEBAR ESQUERDA (MÓDULO CH-00 // ROOMS BAY) ---------- */
+    .sidebar {
+      width: var(--sidebar-w);
+      min-width: var(--sidebar-w);
+      background: var(--plate);
+      border-right: 1px solid var(--line);
+      display: flex;
+      flex-direction: column;
+      transition: margin-left 0.2s ease, opacity 0.18s ease;
+      z-index: 40;
+      box-shadow: inset -1px 0 0 rgba(255, 255, 255, 0.03);
+    }
+    body.sidebar-hidden .sidebar {
+      margin-left: calc(var(--sidebar-w) * -1);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .sb-head {
+      padding: 13px 14px;
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: #1b1d20;
+    }
+    .sb-stamp {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+    }
+    .brand-code {
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.13em;
+      color: var(--ink);
+    }
+    .brand-sub {
+      font-family: var(--mono);
+      font-size: 9px;
+      letter-spacing: 0.1em;
+      color: var(--ink-dim);
+      text-transform: uppercase;
+      margin-top: 1px;
+    }
+
+    .sb-controls {
+      padding: 11px 12px 10px;
+      border-bottom: 1px solid var(--line-soft);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      background: var(--chassis);
+    }
+
+    .sb-search {
+      width: 100%;
+      background: var(--bay);
+      border: 1px solid var(--line);
+      border-radius: 3px;
+      padding: 7px 9px;
+      color: var(--ink);
+      font-family: var(--mono);
+      font-size: 11px;
+      outline: none;
+      box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.55);
+    }
+    .sb-search:focus { border-color: var(--orange); }
+    .sb-search::placeholder { color: var(--ink-faint); }
+
+    .sort-bar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 5px;
+    }
+    .sort-pad {
+      background: linear-gradient(180deg, #25282d 0%, #1a1c20 100%);
+      border: 1px solid #30343b;
+      border-radius: 3px;
+      padding: 5px 4px;
+      color: var(--ink-dim);
+      font-family: var(--mono);
+      font-size: 9.5px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      box-shadow: 0 1px 0 #090a0c;
+    }
+    .sort-pad:hover { color: var(--ink); border-color: #4b505a; }
+    .sort-pad.on {
+      color: var(--ink);
+      border-color: #4f5662;
+      background: linear-gradient(180deg, #2e3239 0%, #212429 100%);
+    }
+    .sort-pad.on .led {
+      background: var(--amber);
+      box-shadow: 0 0 7px rgba(245, 176, 37, 0.8);
+    }
+
+    .rooms-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 10px 10px 16px;
+      background: var(--chassis);
+    }
+
+    .room-group { margin-bottom: 14px; }
+    .room-group-hd {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 4px 6px 6px;
+      margin-bottom: 5px;
+      border-bottom: 1px solid var(--line-soft);
+      font-family: var(--mono);
+      font-size: 9.5px;
+      font-weight: 700;
+      letter-spacing: 0.13em;
+      color: var(--ink-dim);
+      text-transform: uppercase;
+    }
+    .room-group-hd .tag { color: var(--orange); }
+
+    .room-pad {
+      background: linear-gradient(180deg, #24272c 0%, #1a1c20 100%);
+      border: 1px solid #31353d;
+      border-bottom-color: #0e0f12;
+      border-radius: 4px;
+      padding: 8px 9px 7px;
+      margin-bottom: 6px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      box-shadow: 0 2px 0 #0a0b0d;
+      transition: border-color 0.12s, transform 0.05s;
+    }
+    .room-pad:hover { border-color: #4c525d; }
+    .room-pad.active {
+      background: linear-gradient(180deg, #2c3037 0%, #202328 100%);
+      border-color: #555c68;
+      box-shadow: 0 2px 0 #0a0b0d, inset 2px 0 0 var(--led-on);
+    }
+    .room-pad.active.is-chat {
+      box-shadow: 0 2px 0 #0a0b0d, inset 2px 0 0 var(--amber);
+    }
+
+    .room-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 7px;
+    }
+    .room-title-row {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+      flex: 1;
+    }
+    .room-name {
+      font-family: var(--sans);
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--ink-dim);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .room-pad.active .room-name,
+    .room-pad:hover .room-name { color: var(--ink); }
+
+    .room-actions {
+      display: none;
+      gap: 3px;
+      flex-shrink: 0;
+    }
+    .room-pad:hover .room-actions,
+    .room-pad.active .room-actions { display: inline-flex; }
+
+    .mini-hw {
+      background: var(--bay);
+      border: 1px solid var(--line);
+      color: var(--ink-dim);
+      font-family: var(--mono);
+      font-size: 10px;
+      padding: 1px 5px;
+      border-radius: 2px;
+      cursor: pointer;
+    }
+    .mini-hw:hover { color: var(--ink); border-color: var(--orange); }
+
+    .room-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-family: var(--mono);
+      font-size: 9.5px;
+      color: var(--ink-faint);
+    }
+    .room-pad.active .room-meta { color: var(--ink-dim); }
+    .vu-track {
+      flex: 1;
+      height: 4px;
+      background: #0f1114;
+      border: 1px solid #25282e;
+      border-radius: 1px;
+      overflow: hidden;
+      max-width: 92px;
+    }
+    .vu-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--led-on), var(--amber));
+      border-radius: 1px;
+    }
+
+    .sb-foot {
+      padding: 10px 12px;
+      border-top: 1px solid var(--line);
+      background: var(--plate);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .sb-foot label {
+      font-family: var(--mono);
+      font-size: 9.5px;
+      letter-spacing: 0.1em;
+      color: var(--ink-dim);
+      text-transform: uppercase;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    /* ---------- PAINEL PRINCIPAL (FACE FRONTAL DO RACK) ---------- */
+    .main-pane {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      background: var(--chassis);
+    }
+
+    .face-top {
+      background: var(--plate);
+      border-bottom: 1px solid var(--line);
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .face-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .lcd {
+      background: var(--lcd-bg);
+      border: 1px solid #2a302d;
+      border-radius: 3px;
+      padding: 6px 11px;
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--lcd-ink);
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.75);
+      min-width: 0;
+      max-width: 520px;
+    }
+    .lcd .dim { color: var(--lcd-dim); }
+    .lcd .room-lcd {
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 210px;
+    }
+    .lcd .st-rec { color: var(--orange); font-weight: 700; }
+    .lcd .st-think { color: var(--amber); font-weight: 700; }
+    .lcd .st-speak { color: #7cd4ff; font-weight: 700; }
+
+    .face-controls {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+
+    .banter-bay {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: var(--bay);
+      padding: 3px 5px;
+      border-radius: 4px;
+      border: 1px solid var(--line);
+    }
+
+    /* ---------- FAIXAS DE TELEMETRIA (SUGESTÃO JOGO + BANTER) ---------- */
+    .game-banner {
+      background: #1b1710;
+      border-bottom: 1px solid rgba(245, 176, 37, 0.45);
+      padding: 8px 16px;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-family: var(--mono);
+      font-size: 11.5px;
+      color: #f8d47c;
+    }
+    .game-banner.visible { display: flex; }
+    .game-banner-actions { display: flex; gap: 6px; align-items: center; }
+
+    .banter-bar {
+      background: #0e1411;
+      border-bottom: 1px solid #24382c;
+      padding: 5px 16px;
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--lcd-ink);
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .banter-bar.visible { display: flex; }
+
+    /* ---------- FEED DE MENSAGENS (BAIA ESCURA DE LOG) ---------- */
+    #chat {
+      flex: 1;
+      overflow-y: auto;
+      padding: 18px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+      max-width: 980px;
+      width: 100%;
+      margin: 0 auto;
+    }
+    .empty {
+      margin: auto;
+      text-align: center;
+      color: var(--ink-dim);
+      max-width: 480px;
+      line-height: 1.65;
+      background: var(--bay);
+      border: 1px solid var(--line-soft);
+      border-radius: 5px;
+      padding: 22px 24px;
+    }
+    .empty .lcd-tag {
+      display: inline-block;
+      font-family: var(--mono);
+      font-size: 10.5px;
+      letter-spacing: 0.12em;
+      color: var(--orange);
+      margin-bottom: 8px;
+      text-transform: uppercase;
+    }
+
+    .turn { display: flex; flex-direction: column; gap: 7px; }
+    .meta {
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: 0.06em;
+      color: var(--ink-faint);
+      text-align: center;
+      text-transform: uppercase;
+    }
+    .bubble {
+      max-width: 82%;
+      padding: 11px 14px;
+      border-radius: 4px;
+      line-height: 1.55;
+      font-size: 14px;
+      border: 1px solid var(--line);
+      word-wrap: break-word;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.28);
+    }
+    .bubble.user {
+      align-self: flex-end;
+      background: #23262b;
+      border-color: #3a3f48;
+      border-right: 3px solid var(--orange);
+    }
+    .bubble.bot {
+      align-self: flex-start;
+      background: var(--plate);
+      border-color: #323840;
+      border-left: 3px solid var(--led-on);
+    }
+    .bubble.banter {
+      align-self: flex-start;
+      background: #171b19;
+      border-color: #2b3c32;
+      border-left: 3px solid var(--amber);
+    }
+    .sender {
+      font-family: var(--mono);
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      margin-bottom: 5px;
+      color: var(--ink-dim);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .bubble.user .sender { color: #ff8e64; }
+    .bubble.bot .sender { color: var(--led-on); }
+    .bubble.banter .sender { color: var(--amber); }
+
+    .thumb {
+      display: block;
+      margin-top: 9px;
+      max-width: 320px;
+      max-height: 185px;
+      border-radius: 3px;
+      border: 1px solid #3c424c;
+      cursor: zoom-in;
+    }
+
+    /* ---------- COMPOSER (FACE INFERIOR) ---------- */
+    .face-bottom {
+      background: var(--plate);
+      border-top: 1px solid var(--line);
+      padding: 10px 16px;
+    }
+    .composer {
+      max-width: 980px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .composer input[type="text"] {
+      flex: 1;
+      background: var(--bay);
+      color: var(--ink);
+      border: 1px solid var(--line);
+      border-radius: 3px;
+      padding: 9px 12px;
+      font-size: 13.5px;
+      font-family: var(--sans);
+      box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.55);
+      outline: none;
+    }
+    .composer input[type="text"]:focus { border-color: var(--orange); }
+    .composer input[type="text"]::placeholder { color: var(--ink-faint); }
+
+    .chk-print {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--mono);
+      font-size: 10.5px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--ink-dim);
+      background: var(--bay);
+      border: 1px solid var(--line);
+      border-radius: 3px;
+      padding: 7px 9px;
+      cursor: pointer;
+      user-select: none;
+      white-space: nowrap;
+    }
+    .chk-print input { accent-color: var(--orange); cursor: pointer; }
+
+    /* ---------- MODAL HARDWARE & LIGHTBOX ---------- */
+    #lightbox {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.88);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 99;
+      cursor: zoom-out;
+    }
+    #lightbox img { max-width: 92vw; max-height: 92vh; border-radius: 4px; border: 1px solid #454b54; }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(6, 7, 9, 0.78);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 90;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: 100%;
+      max-width: 460px;
+      background: var(--chassis);
+      border: 1px solid #454a54;
+      border-radius: 5px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75);
+      overflow: hidden;
+    }
+    .modal-hd {
+      background: var(--plate);
+      border-bottom: 1px solid var(--line);
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .modal-hd h2 {
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.13em;
+      text-transform: uppercase;
+      color: var(--ink);
+    }
+    .modal-body {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .field { display: flex; flex-direction: column; gap: 5px; }
+    .field label {
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--ink-dim);
+      font-weight: 700;
+    }
+    .field input, .field textarea, .field select {
+      width: 100%;
+      background: var(--bay);
+      color: var(--ink);
+      border: 1px solid var(--line);
+      border-radius: 3px;
+      padding: 8px 10px;
+      font-size: 13px;
+      font-family: var(--sans);
+      outline: none;
+    }
+    .field input:focus, .field textarea:focus, .field select:focus { border-color: var(--orange); }
+    .modal-foot {
+      background: var(--plate);
+      border-top: 1px solid var(--line);
+      padding: 10px 16px;
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    @media (max-width: 820px) {
+      .sidebar {
+        position: fixed;
+        top: 0;
+        bottom: 0;
+        left: 0;
+        box-shadow: 0 12px 40px rgba(0, 0, 0, 0.7);
+      }
+      .lcd { max-width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <div class="unit-shell">
+    <!-- SIDEBAR ESQUERDA RECOLHÍVEL -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sb-head">
+        <div class="sb-stamp">
+          <span class="screw"></span>
+          <div>
+            <div class="brand-code">VC-02 // DECK</div>
+            <div class="brand-sub">ROOMS &amp; CHANNELS</div>
+          </div>
+        </div>
+        <button class="mini-hw" onclick="toggleSidebar()" title="Esconder barra lateral">✕</button>
+      </div>
+
+      <div class="sb-controls">
+        <button class="hw-btn commit full" onclick="openRoomModal()">+ NOVA SALA</button>
+        <input id="room-search" class="sb-search" type="search" placeholder="FILTRAR SALAS..." oninput="onSearchChange(this.value)" />
+        <div class="sort-bar" title="Ordenar exibição das salas">
+          <button id="sort-recent" class="sort-pad on" onclick="setSortMode('recent')"><span class="led"></span>RECENT</button>
+          <button id="sort-freq" class="sort-pad" onclick="setSortMode('freq')"><span class="led"></span>FREQ</button>
+          <button id="sort-az" class="sort-pad" onclick="setSortMode('az')"><span class="led"></span>A–Z</button>
+        </div>
+      </div>
+
+      <div class="rooms-scroll" id="rooms-list"></div>
+
+      <div class="sb-foot">
+        <label>
+          VOX // EDGE-TTS
+          <select id="voice-select" class="hw-select" onchange="changeVoice(this.value)">
+            <option value="pt-BR-AntonioNeural">ANTONIO (MASC)</option>
+            <option value="pt-BR-ThalitaMultilingualNeural">THALITA (FEM)</option>
+            <option value="pt-BR-FranciscaNeural">FRANCISCA (FEM)</option>
+          </select>
+        </label>
+        <a class="hw-btn full" href="/rack">🎛️ ABRIR VOICE RACK VC-02</a>
+      </div>
+    </aside>
+
+    <!-- FACE FRONTAL DO CHAT -->
+    <div class="main-pane">
+      <header class="face-top">
+        <div class="face-left">
+          <button class="hw-btn" onclick="toggleSidebar()" title="Mostrar / Esconder salas">☰</button>
+          <div class="lcd">
+            <span class="dim">CH:</span>
+            <span id="lcd-room" class="room-lcd">...</span>
+            <span class="dim">|</span>
+            <span id="lcd-mode">GAME</span>
+            <span class="dim">|</span>
+            <span id="lcd-stat">READY</span>
+          </div>
+        </div>
+
+        <div class="face-controls">
+          <button id="style-btn" class="hw-btn" onclick="togglePlayStyle()" title="Alternar postura desta sala: NO SPOILER (história/companhia) vs TÁTICO (dicas, combos e sinergias liberadas)">
+            <span id="style-led" class="led green"></span>
+            <span id="style-txt">NO SPOILER</span>
+          </button>
+          <div class="banter-bay" title="Modo Banter: comentário espontâneo periódico (pula se a tela estiver parada/desligada)">
+            <button id="banter-btn" class="hw-btn" onclick="toggleBanter()">
+              <span id="banter-led" class="led"></span>
+              <span id="banter-txt">BANTER OFF</span>
+            </button>
+            <select id="banter-interval" class="hw-select" onchange="changeBanterInterval(this.value)" title="Intervalo do Banter">
+              <option value="3">3M</option>
+              <option value="5" selected>5M</option>
+              <option value="10">10M</option>
+            </select>
+            <button class="hw-btn" onclick="triggerAction('banter_now')" title="Disparar Banter agora">⚡</button>
+          </div>
+          <button id="btn-f12" class="hw-btn" onclick="triggerAction('f12')">📸 F12</button>
+          <button class="hw-btn" onclick="clearCurrentRoom()" title="Limpar apenas o histórico desta sala">CLR</button>
+          <span class="screw"></span>
+        </div>
+      </header>
+
+      <!-- BANNER DE DETECÇÃO AUTOMÁTICA DE JOGO -->
+      <div id="game-banner" class="game-banner">
+        <span id="game-banner-text"></span>
+        <div class="game-banner-actions">
+          <button id="game-banner-accept" class="hw-btn amber" onclick="acceptGameSuggestion()"></button>
+          <button class="hw-btn" onclick="dismissGameSuggestion()">IGN</button>
+        </div>
+      </div>
+
+      <!-- TELEMETRIA DO MODO BANTER -->
+      <div id="banter-bar" class="banter-bar">
+        <span id="banter-bar-text">BANTER // ACTIVE</span>
+        <span id="banter-bar-countdown" style="font-weight:700;"></span>
+      </div>
+
+      <main id="chat">
+        <div class="empty">
+          <div class="lcd-tag">VC-02 // BOOTING</div>
+          <div>Carregando canal...</div>
+        </div>
+      </main>
+
+      <footer class="face-bottom">
+        <form class="composer" onsubmit="sendText(event)">
+          <input id="text-input" type="text" placeholder="Digite aqui ou aperte TECLA 17 / MOD+G para falar..." autocomplete="off" />
+          <label class="chk-print" title="Anexar captura atual da tela junto com a mensagem digitada">
+            <input type="checkbox" id="chk-attach-screen" />
+            SCREEN
+          </label>
+          <button type="submit" class="hw-btn commit">SEND</button>
+        </form>
+      </footer>
+    </div>
+  </div>
+
+  <!-- MODAL CRIAR / EDITAR SALA -->
+  <div id="room-modal" class="modal-backdrop">
+    <form class="modal" onsubmit="saveRoomModal(event)">
+      <div class="modal-hd">
+        <h2 id="room-modal-title">NEW CHANNEL // SALA</h2>
+        <span class="screw"></span>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="rm-id" />
+        <div class="field">
+          <label for="rm-name">Nome da Sala ou Jogo</label>
+          <input id="rm-name" type="text" required placeholder="Ex: Rogue Trader, No Man's Sky ou Estudo Django" />
+        </div>
+        <div class="field">
+          <label for="rm-kind">Modo / Persona da Sala</label>
+          <select id="rm-kind" onchange="syncModalStyleField()">
+            <option value="game">GAME — Sala de Jogo</option>
+            <option value="chat">CHAT — Conversa Livre / Ideias / Estudo</option>
+          </select>
+        </div>
+        <div class="field" id="rm-style-wrap">
+          <label for="rm-style">Postura de Ajuda / Spoilers (desta sala)</label>
+          <select id="rm-style">
+            <option value="story">🛡️ NO SPOILER — Companhia e comentários (ideal p/ RPGs como Rogue Trader)</option>
+            <option value="tactical">⚡ TÁTICO — Dicas, combos e sinergias liberadas (ideal p/ Rift Wizard, Factorio)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="rm-prompt">Instrução extra (opcional)</label>
+          <textarea id="rm-prompt" rows="2" placeholder="Ex: Me ajude a praticar APIs REST / ou: Jogando no modo difícil"></textarea>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="hw-btn" onclick="closeRoomModal()">CANCEL</button>
+        <button type="submit" class="hw-btn commit">WRITE</button>
+      </div>
+    </form>
+  </div>
+
+  <div id="lightbox" onclick="this.style.display='none'">
+    <img id="lightbox-img" src="" alt="Screenshot" />
+  </div>
+
+  <script>
+    let lastMsgSig = '';
+    let lastRoomsSig = '';
+    let activeRoom = null;
+    let allRooms = [];
+    let currentSuggestion = null;
+    let currentBanter = { enabled: false, interval_min: 5, next_in_sec: 0, last_event: 'Desligado', running: false };
+    let sortMode = 'recent'; // recent | freq | az
+    let searchQuery = '';
+
+    function fmtCountdown(sec) {
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    function fmtRelative(iso) {
+      if (!iso) return '—';
+      const ts = Date.parse(iso);
+      if (isNaN(ts)) return '—';
+      const diffSec = Math.max(0, Math.floor((Date.now() - ts) / 1000));
+      if (diffSec < 90) return 'agora';
+      if (diffSec < 3600) return `${Math.floor(diffSec / 60)}m`;
+      if (diffSec < 86400) return `${Math.floor(diffSec / 3600)}h`;
+      const d = new Date(ts);
+      return `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}`;
+    }
+
+    function esc(s) {
+      return String(s || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    }
+
+    function openZoom(src) {
+      document.getElementById('lightbox-img').src = src;
+      document.getElementById('lightbox').style.display = 'flex';
+    }
+
+    function toggleSidebar() {
+      document.body.classList.toggle('sidebar-hidden');
+      try { localStorage.setItem('companion_sidebar_hidden', document.body.classList.contains('sidebar-hidden') ? '1' : '0'); } catch {}
+    }
+
+    function initPrefs() {
+      try {
+        if (localStorage.getItem('companion_sidebar_hidden') === '1') {
+          document.body.classList.add('sidebar-hidden');
+        }
+        const savedSort = localStorage.getItem('companion_sort_mode');
+        if (savedSort && ['recent', 'freq', 'az'].includes(savedSort)) {
+          sortMode = savedSort;
+        }
+      } catch {}
+      updateSortButtons();
+    }
+
+    function setSortMode(mode) {
+      sortMode = mode;
+      try { localStorage.setItem('companion_sort_mode', mode); } catch {}
+      updateSortButtons();
+      renderRooms(allRooms, activeRoom ? activeRoom.id : '');
+    }
+
+    function updateSortButtons() {
+      ['recent', 'freq', 'az'].forEach(m => {
+        document.getElementById('sort-' + m)?.classList.toggle('on', sortMode === m);
+      });
+    }
+
+    function onSearchChange(val) {
+      searchQuery = (val || '').trim().toLowerCase();
+      renderRooms(allRooms, activeRoom ? activeRoom.id : '');
+    }
+
+    function sortRoomsList(list) {
+      const copy = [...list];
+      if (sortMode === 'freq') {
+        copy.sort((a, b) => (b.msg_count || 0) - (a.msg_count || 0) || String(b.updated_at || '').localeCompare(String(a.updated_at || '')));
+      } else if (sortMode === 'az') {
+        copy.sort((a, b) => String(a.name || '').localeCompare(String(b.name || ''), 'pt-BR'));
+      } else {
+        copy.sort((a, b) => String(b.updated_at || '').localeCompare(String(a.updated_at || '')));
+      }
+      return copy;
+    }
+
+    function renderRooms(rooms, activeId) {
+      allRooms = rooms || [];
+      const maxMsgs = Math.max(1, ...allRooms.map(r => r.msg_count || 0));
+      const filtered = allRooms.filter(r => !searchQuery || String(r.name || '').toLowerCase().includes(searchQuery));
+      const games = sortRoomsList(filtered.filter(r => r.kind !== 'chat'));
+      const chats = sortRoomsList(filtered.filter(r => r.kind === 'chat'));
+
+      const buildItem = (r) => {
+        const isActive = r.id === activeId;
+        const isChat = r.kind === 'chat';
+        const ledCls = isActive ? (isChat ? 'amber' : 'green') : '';
+        const pct = Math.min(100, Math.round(((r.msg_count || 0) / maxMsgs) * 100));
+        return `
+          <div class="room-pad ${isActive ? 'active' : ''} ${isChat ? 'is-chat' : ''}" onclick="selectRoom('${esc(r.id)}')">
+            <div class="room-top">
+              <div class="room-title-row">
+                <span class="led ${ledCls}"></span>
+                <span class="room-name" title="${esc(r.name)}">${esc(r.name)}</span>
+              </div>
+              <div class="room-actions" onclick="event.stopPropagation()">
+                <button class="mini-hw" title="Editar sala" onclick="editRoom('${esc(r.id)}')">ED</button>
+                ${allRooms.length > 1 ? `<button class="mini-hw" title="Excluir sala" onclick="deleteRoom('${esc(r.id)}')">DEL</button>` : ''}
+              </div>
+            </div>
+            <div class="room-meta">
+              <span>${r.msg_count || 0} MSG</span>
+              <div class="vu-track" title="Frequência de uso relativa"><div class="vu-fill" style="width:${pct}%"></div></div>
+              <span>${fmtRelative(r.updated_at)}</span>
+            </div>
+          </div>
+        `;
+      };
+
+      let html = '';
+      if (games.length) {
+        html += `<div class="room-group"><div class="room-group-hd"><span>GAMES</span><span class="tag">${games.length} CH</span></div>${games.map(buildItem).join('')}</div>`;
+      }
+      if (chats.length) {
+        html += `<div class="room-group"><div class="room-group-hd"><span>FREE CHAT</span><span class="tag">${chats.length} CH</span></div>${chats.map(buildItem).join('')}</div>`;
+      }
+      if (!html) {
+        html = `<div style="padding:18px 8px;text-align:center;font-family:var(--mono);font-size:11px;color:var(--ink-faint);">NENHUMA SALA ENCONTRADA</div>`;
+      }
+      document.getElementById('rooms-list').innerHTML = html;
+    }
+
+    function renderActiveHeader(room, st) {
+      if (!room) return;
+      activeRoom = room;
+      const isChat = room.kind === 'chat';
+      const isTactical = room.play_style === 'tactical';
+      document.getElementById('lcd-room').textContent = room.name;
+      document.getElementById('lcd-mode').textContent = isChat ? 'FREE' : (isTactical ? 'TACTIC' : 'STORY');
+      document.getElementById('btn-f12').style.display = isChat ? 'none' : '';
+      const styleBtn = document.getElementById('style-btn');
+      styleBtn.style.display = isChat ? 'none' : '';
+      if (!isChat) {
+        const sled = document.getElementById('style-led');
+        const stxt = document.getElementById('style-txt');
+        if (isTactical) {
+          sled.className = 'led orange';
+          stxt.textContent = 'TÁTICO // DICAS';
+        } else {
+          sled.className = 'led green';
+          stxt.textContent = 'NO SPOILER';
+        }
+      }
+      document.title = `VC-02 // ${room.name}`;
+
+      const stEl = document.getElementById('lcd-stat');
+      if (st === 'recording') { stEl.textContent = 'REC●'; stEl.className = 'st-rec'; }
+      else if (st === 'thinking') { stEl.textContent = 'PROC...'; stEl.className = 'st-think'; }
+      else if (st === 'speaking') { stEl.textContent = 'VOX▶'; stEl.className = 'st-speak'; }
+      else { stEl.textContent = 'READY'; stEl.className = ''; }
+    }
+
+    function renderGameSuggestion(sug) {
+      currentSuggestion = sug || null;
+      const bar = document.getElementById('game-banner');
+      if (!sug) { bar.classList.remove('visible'); return; }
+      const curName = activeRoom ? activeRoom.name : 'atual';
+      document.getElementById('game-banner-text').innerHTML =
+        `GAME DETECTED // <b>${esc(sug.name)}</b> (canal ativo: <b>${esc(curName)}</b>)`;
+      const btn = document.getElementById('game-banner-accept');
+      btn.textContent = sug.existing_room_id ? `SWITCH → ${sug.existing_room_name}` : `+ NEW CH: ${sug.name}`;
+      bar.classList.add('visible');
+    }
+
+    function renderBanterUI(b) {
+      if (!b) return;
+      currentBanter = b;
+      const btn = document.getElementById('banter-btn');
+      const led = document.getElementById('banter-led');
+      const txt = document.getElementById('banter-txt');
+      const sel = document.getElementById('banter-interval');
+      const bar = document.getElementById('banter-bar');
+      const barTxt = document.getElementById('banter-bar-text');
+      const barCd = document.getElementById('banter-bar-countdown');
+
+      if (b.enabled) {
+        btn.classList.add('active-on');
+        led.className = b.running ? 'led amber' : 'led green';
+        txt.textContent = b.running ? 'BANTER ...' : 'BANTER ON';
+        bar.classList.add('visible');
+        barTxt.textContent = `BANTER // ${b.interval_min}M • ${b.last_event || ''}`;
+        barCd.textContent = b.running ? 'ANALISANDO...' : `NEXT: ${fmtCountdown(b.next_in_sec || 0)}`;
+      } else {
+        btn.classList.remove('active-on');
+        led.className = 'led';
+        txt.textContent = 'BANTER OFF';
+        bar.classList.remove('visible');
+      }
+      if (String(sel.value) !== String(b.interval_min)) sel.value = String(b.interval_min);
+    }
+
+    function renderMessages(msgs) {
+      const chat = document.getElementById('chat');
+      if (!msgs || !msgs.length) {
+        const isChat = activeRoom && activeRoom.kind === 'chat';
+        chat.innerHTML = isChat
+          ? `<div class="empty"><div class="lcd-tag">CH FREE // ${esc(activeRoom.name)}</div><div>Canal livre pronto. Aperte <b>TECLA 17 / MOD+G</b> para falar por voz ou digite abaixo (marque <b>SCREEN</b> para enviar print da tela junto).</div></div>`
+          : `<div class="empty"><div class="lcd-tag">CH GAME // ${esc(activeRoom ? activeRoom.name : '')}</div><div>Canal gamer pronto. Aperte <b>TECLA 17 / MOD+G</b> para falar, clique em <b>📸 F12</b> ou ative o <b>BANTER</b>.</div></div>`;
+        return;
+      }
+      chat.innerHTML = msgs.map(m => {
+        const thumbHtml = m.thumb ? `<img class="thumb" src="/thumbs/${encodeURIComponent(m.thumb)}" onclick="openZoom(this.src)" alt="Screenshot" />` : '';
+        if (m.mode === 'banter') {
+          return `
+            <div class="turn">
+              <div class="meta">${esc(m.date_short)} ${esc(m.time_short)} • ${esc(m.game)} • BANTER</div>
+              <div class="bubble banter">
+                <div class="sender"><span class="led amber"></span>COMPANION // BANTER</div>
+                <div>${esc(m.reply)}</div>
+                ${thumbHtml}
+              </div>
+            </div>
+          `;
+        }
+        const botLabel = activeRoom && activeRoom.kind === 'chat' ? 'COMPANION // FREE' : 'COMPANION // GAME';
+        return `
+          <div class="turn">
+            <div class="meta">${esc(m.date_short)} ${esc(m.time_short)} • ${esc(m.game)} • ${esc(m.mode)}</div>
+            <div class="bubble user">
+              <div class="sender"><span class="led orange"></span>USER // INPUT</div>
+              <div>${esc(m.user_text)}</div>
+              ${thumbHtml}
+            </div>
+            <div class="bubble bot">
+              <div class="sender"><span class="led green"></span>${botLabel}</div>
+              <div>${esc(m.reply)}</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+      chat.scrollTop = chat.scrollHeight;
+    }
+
+    async function refresh() {
+      try {
+        const r = await fetch('/api/state', { cache: 'no-store' });
+        const d = await r.json();
+        const sel = document.getElementById('voice-select');
+        if (d.voice && sel.value !== d.voice) sel.value = d.voice;
+        if (d.banter) renderBanterUI(d.banter);
+        if (d.active_room) renderActiveHeader(d.active_room, d.state);
+        renderGameSuggestion(d.game_suggestion);
+
+        const roomsSig = JSON.stringify([d.active_room?.id, d.active_room?.play_style, (d.rooms || []).map(x => [x.id, x.name, x.kind, x.play_style, x.msg_count, x.updated_at])]);
+        if (roomsSig !== lastRoomsSig) {
+          lastRoomsSig = roomsSig;
+          renderRooms(d.rooms || [], d.active_room?.id);
+        }
+
+        const msgSig = JSON.stringify([d.active_room?.id, (d.messages || []).map(m => m.id)]);
+        if (msgSig !== lastMsgSig) {
+          lastMsgSig = msgSig;
+          renderMessages(d.messages || []);
+        }
+      } catch (e) {}
+    }
+
+    async function triggerAction(action, extra = {}) {
+      const r = await fetch('/api/action', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({ action, ...extra })
+      });
+      setTimeout(refresh, 180);
+      return r.json().catch(() => ({}));
+    }
+
+    async function selectRoom(roomId) { await triggerAction('room_select', { room_id: roomId }); }
+
+    async function clearCurrentRoom() {
+      if (!activeRoom) return;
+      if (!confirm(`Limpar todas as mensagens e memória do canal "${activeRoom.name}"?`)) return;
+      await triggerAction('room_clear', { room_id: activeRoom.id });
+    }
+
+    async function deleteRoom(roomId) {
+      const r = allRooms.find(x => x.id === roomId);
+      if (!confirm(`Excluir permanentemente o canal "${r ? r.name : roomId}"?`)) return;
+      await triggerAction('room_delete', { room_id: roomId });
+    }
+
+    function syncModalStyleField() {
+      const k = document.getElementById('rm-kind').value;
+      document.getElementById('rm-style-wrap').style.display = k === 'chat' ? 'none' : '';
+    }
+
+    function openRoomModal(room = null) {
+      document.getElementById('room-modal-title').textContent = room ? 'EDIT CHANNEL // SALA' : 'NEW CHANNEL // SALA';
+      document.getElementById('rm-id').value = room ? room.id : '';
+      document.getElementById('rm-name').value = room ? room.name : '';
+      document.getElementById('rm-kind').value = room ? (room.kind || 'game') : 'game';
+      document.getElementById('rm-style').value = room ? (room.play_style || 'story') : 'story';
+      document.getElementById('rm-prompt').value = room ? (room.custom_prompt || '') : '';
+      syncModalStyleField();
+      document.getElementById('room-modal').classList.add('open');
+      document.getElementById('rm-name').focus();
+    }
+
+    function editRoom(roomId) {
+      const r = allRooms.find(x => x.id === roomId);
+      if (r) openRoomModal(r);
+    }
+
+    function closeRoomModal() { document.getElementById('room-modal').classList.remove('open'); }
+
+    async function saveRoomModal(ev) {
+      ev.preventDefault();
+      const id = document.getElementById('rm-id').value.trim();
+      const name = document.getElementById('rm-name').value.trim();
+      const kind = document.getElementById('rm-kind').value;
+      const play_style = document.getElementById('rm-style').value;
+      const custom_prompt = document.getElementById('rm-prompt').value.trim();
+      if (!name) return;
+      if (id) {
+        await triggerAction('room_rename', { room_id: id, name, kind, play_style, custom_prompt });
+      } else {
+        await triggerAction('room_create', { name, kind, play_style, custom_prompt });
+      }
+      closeRoomModal();
+    }
+
+    async function togglePlayStyle() {
+      if (!activeRoom || activeRoom.kind === 'chat') return;
+      const next = activeRoom.play_style === 'tactical' ? 'story' : 'tactical';
+      await triggerAction('room_play_style', { room_id: activeRoom.id, play_style: next });
+    }
+
+    async function acceptGameSuggestion() {
+      if (!currentSuggestion) return;
+      await triggerAction('accept_suggestion', {
+        steam_app_id: currentSuggestion.steam_app_id,
+        name: currentSuggestion.name,
+        existing_room_id: currentSuggestion.existing_room_id || ''
+      });
+    }
+
+    async function dismissGameSuggestion() {
+      if (!currentSuggestion) return;
+      await triggerAction('dismiss_suggestion', { steam_app_id: currentSuggestion.steam_app_id });
+    }
+
+    async function toggleBanter() { await triggerAction('banter_toggle', { enabled: !currentBanter.enabled }); }
+    async function changeBanterInterval(val) { await triggerAction('banter_interval', { interval_min: parseInt(val, 10) }); }
+    async function changeVoice(voice) { await triggerAction('voice', { voice }); }
+
+    async function sendText(ev) {
+      ev.preventDefault();
+      const inp = document.getElementById('text-input');
+      const txt = inp.value.trim();
+      if (!txt) return;
+      const attach = document.getElementById('chk-attach-screen').checked;
+      inp.value = '';
+      await triggerAction('text', { text: txt, attach_screen: attach });
+    }
+
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeRoomModal(); });
+
+    initPrefs();
+    refresh();
+    setInterval(refresh, 1300);
+  </script>
+</body>
+</html>
